@@ -15,36 +15,36 @@ async function registerUser(firstName, lastName, email, passsword, phoneNumber) 
 
 //gets all users in the database
 async function getAllUsers() {
-    const [rows] = await db.execute(
+    const [rowsToReturn] = await db.execute(
         `SELECT userId, firstName, lastName, email, phoneNumber, createdAt
         FROM User`
     );
 
-    return rows;
+    return rowsToReturn;
 }
 
 //get a user from the database using their user ID
 async function getUserById(userId) {
-    const [rows] = await db.execute(
+    const [rowsToReturn] = await db.execute(
         `SELECT userId, firstName, lastName, email, phoneNumber, createdAt
         FROM User
         WHERE userId = ?`,
         [userId]
     ); 
 
-    return rows[0];
+    return rowsToReturn[0];
 }
 
 //get a user from the database using their user email address
 async function getUserByEmail(email) {
-    const [rows] = await db.execute(
+    const [rowsToReturn] = await db.execute(
         `SELECT *
         FROM User
         WHERE email = ?`,
         [email]
     );
 
-    return rows[0];
+    return rowsToReturn[0];
 }
 
 //update user info
