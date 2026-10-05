@@ -1,4 +1,4 @@
-driverService = require('../services/driver Service');
+driverService = require('../services/driverService');
 
 async function registerDriver(req, res) {
     try {
