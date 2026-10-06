@@ -39,7 +39,7 @@ async function deleteManager(userId) {
         [userId]
     );
 
-    return result.affectedRows();
+    return result.affectedRows;
 }
 
 module.exports = {registerManager, getAllManagers, getManagerById, deleteManager};
