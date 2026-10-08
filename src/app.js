@@ -4,6 +4,7 @@ const driverRoutes = require('./routes/driverRoutes');
 const vehicleRoutes = require('./routes/vehicleRoutes');
 const managerRoutes = require('./routes/managerRoutes');
 const allocationRoutes = require('./routes/allocationRoutes');
+const tripRoutes = require('./routes/tripRoutes');
 
 const app = express();
 app.use(express.json());
@@ -16,5 +17,6 @@ app.use('/autoWatchApi/drivers', driverRoutes);
 app.use('/autoWatchApi/vehicles', vehicleRoutes);
 app.use('/autoWatchApi/managers', managerRoutes);
 app.use('/autoWatchApi/allocations', allocationRoutes);
+app.use('/autoWatchApi/trips', tripRoutes);
 
 module.exports = app;
