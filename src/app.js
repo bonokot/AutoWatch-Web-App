@@ -1,4 +1,6 @@
 const express = require('express');
+const cors = require('cors');
+
 const userRoutes = require('./routes/userRoutes');
 const driverRoutes = require('./routes/driverRoutes');
 const vehicleRoutes = require('./routes/vehicleRoutes');
@@ -8,6 +10,8 @@ const maintenanceRoutes = require('./routes/maintenanceRoutes');
 const tripRoutes = require('./routes/tripRoutes');
 
 const app = express();
+
+app.use(cors());
 app.use(express.json());
 app.get('/', (req, res) =>{
     res.json({message: 'The Auto Watch API is running...'});
@@ -18,7 +22,7 @@ app.use('/autoWatchApi/drivers', driverRoutes);
 app.use('/autoWatchApi/vehicles', vehicleRoutes);
 app.use('/autoWatchApi/managers', managerRoutes);
 app.use('/autoWatchApi/allocations', allocationRoutes);
-app.use('/autoWatchApi/maintenances', maintenanceRoutes);
+app.use('/autoWatchApi/maintenance', maintenanceRoutes);
 app.use('/autoWatchApi/trips', tripRoutes);
 
 module.exports = app;
