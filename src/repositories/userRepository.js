@@ -2,12 +2,12 @@
 const db = require('../config/database');
 
 //registers a new user with the provided credentials
-async function registerUser(firstName, lastName, email, passsword, phoneNumber) {
+async function registerUser(firstName, lastName, email, password, phoneNumber) {
     const [result] = await db.execute(
         `INSERT INTO User
         (firstName, lastName, email, userPassword, phoneNumber)
         VALUES (?, ?, ?, ?, ?)`,
-        [firstName, lastName, email, passsword, phoneNumber]
+        [firstName, lastName, email, password, phoneNumber]
     );
 
     return result.insertId;

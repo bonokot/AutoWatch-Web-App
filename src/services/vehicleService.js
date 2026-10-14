@@ -67,7 +67,7 @@ async function updateVehicleDetails(vehicleId, vehicleData) {
     //check if no vehicle already exists that matches the updated registration number
     const vehicleWithReg = await vehicleRepo.getVehicleByRegNum(registrationNumber);
 
-    if(vehicleWithReg && vehicleWithReg.veicleId !== Number(vehicleId)) {
+    if(vehicleWithReg && vehicleWithReg.vehicleId !== Number(vehicleId)) {
         throw new Error('A vehicle that uses this registration number already exists.');
     }
 

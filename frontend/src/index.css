@@ -988,3 +988,277 @@ padding: 16px;
     flex-wrap: wrap;
   }
 }
+
+
+/* Vehicles page */
+.vehicle-stats {
+  margin-top: 0;
+}
+
+.vehicle-table-card {
+  padding: 22px;
+}
+
+.vehicle-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.vehicle-toolbar h2 {
+  margin-bottom: 5px;
+}
+
+.vehicle-toolbar p {
+  margin-bottom: 0;
+  font-size: 12px;
+}
+
+.vehicle-filters {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.vehicle-filters .search-input {
+  width: 270px;
+  max-width: 100%;
+}
+
+.vehicle-status-filter {
+  min-height: 42px;
+  padding: 0 12px;
+  color: #344054;
+  background: #fff;
+  border: 1px solid #d9e0e8;
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+.vehicles-table {
+  min-width: 700px;
+}
+
+.vehicle-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.vehicle-thumbnail {
+  display: grid;
+  width: 52px;
+  height: 42px;
+  flex-shrink: 0;
+  place-items: center;
+  color: #344054;
+  background: #f0f3f7;
+  border: 1px solid #e5e9ef;
+  border-radius: 8px;
+  font-size: 21px;
+}
+
+.vehicle-identity > div:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.vehicle-identity strong {
+  color: #17202c;
+  font-size: 12px;
+}
+
+.vehicle-identity > div > span {
+  color: #64748b;
+  font-size: 10px;
+}
+
+.registration-number {
+  color: #344054;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.actions-heading {
+  text-align: right;
+}
+
+.vehicle-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 7px;
+}
+
+.btn-small {
+  min-height: 31px;
+  padding: 0 10px;
+  font-size: 11px;
+}
+
+.btn-delete {
+  color: #c43232;
+  background: #fff;
+  border-color: #f0d4d4;
+}
+
+.btn-delete:hover {
+  background: #fff3f3;
+}
+
+.vehicle-table-footer {
+  padding-top: 17px;
+  color: #64748b;
+  font-size: 11px;
+}
+
+.vehicle-message {
+  position: relative;
+  margin-bottom: 16px;
+  padding-right: 40px;
+}
+
+.vehicle-dismiss-error {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
+  color: inherit;
+  background: transparent;
+  border: 0;
+  font-size: 21px;
+}
+
+.vehicle-empty-icon {
+  display: grid;
+  width: 55px;
+  height: 55px;
+  margin: 0 auto 16px;
+  place-items: center;
+  color: #2563eb;
+  background: #edf3ff;
+  border-radius: 15px;
+  font-size: 25px;
+}
+
+.vehicle-table-card > .empty-state {
+  padding: 45px 20px;
+}
+
+.vehicle-table-card .empty-state h3 {
+  margin-bottom: 8px;
+  font-size: 16px;
+}
+
+.vehicle-table-card .empty-state p {
+  margin-bottom: 18px;
+  font-size: 12px;
+}
+
+.vehicle-table-card .empty-state a {
+  color: #2563eb;
+  font-weight: 600;
+}
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-y: auto;
+  padding: 24px;
+  background: rgba(9, 14, 22, 0.62);
+  backdrop-filter: blur(4px);
+}
+
+.vehicle-modal {
+  width: 100%;
+  max-width: 620px;
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  padding: 28px;
+  background: #fff;
+  border: 1px solid #e4e8ee;
+  border-radius: 16px;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.24);
+}
+
+.vehicle-modal-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 26px;
+}
+
+.vehicle-modal-header .dashboard-eyebrow {
+  color: #2563eb;
+}
+
+.vehicle-modal-header h2 {
+  margin-bottom: 7px;
+  font-size: 23px;
+}
+
+.vehicle-modal-header p {
+  margin-bottom: 0;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.modal-close {
+  display: grid;
+  width: 35px;
+  height: 35px;
+  flex-shrink: 0;
+  place-items: center;
+  color: #64748b;
+  background: #f4f6f8;
+  border: 0;
+  border-radius: 9px;
+  font-size: 24px;
+}
+
+.modal-close:hover {
+  color: #17202c;
+  background: #e9edf2;
+}
+
+.vehicle-form-error {
+  margin-top: 20px;
+}
+
+@media (max-width: 900px) {
+  .vehicle-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .vehicle-filters {
+    width: 100%;
+  }
+
+  .vehicle-filters .search-input {
+    flex: 1;
+    width: auto;
+  }
+}
+
+@media (max-width: 520px) {
+  .vehicle-filters {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .vehicle-filters .search-input,
+  .vehicle-status-filter {
+    width: 100%;
+  }
+
+  .vehicle-modal {
+    padding: 20px;
+  }
+}
