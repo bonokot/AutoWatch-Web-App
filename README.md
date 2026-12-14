@@ -24,10 +24,6 @@ Developed as part of an Honours-level software engineering project, AutoWatch de
 
 ![Fleet Overview](docs/screenshots/fleet.png)
 
-### Vehicle Management
-
-![Vehicle Management](docs/screenshots/vehicles.png)
-
 ---
 
 ## Table of Contents
