@@ -1,529 +1,331 @@
-import {useEffect, useCallback, useSate, useMemo, useState} from 'react';
-import {api} from '../services/api';
+import { useEffect, useRef, useState } from 'react';
+import { api } from '../services/api';
+import VehicleImageManager from '../components/vehicleImageManager';
 
-const emptyForm = {
-    registrationNumber: '',
-    make: '',
-    model: '',
-    modelYear: new Date().getFullYear(),
-    availabilityStatus: 'Available'
-};
+const vehicleStatuses = ['Available', 'Allocated', 'Maintenance', 'Inactive'];
+const emptyForm = { registrationNumber: '', make: '', model: '', modelYear: new Date().getFullYear(), availabilityStatus: 'Available' };
 
-const validStatuses = [
-    'Available',
-    'Assigned',
-    'Maintenance',
-    'Inactive'
-];
+//provide a shared form for registering and editing vehicles
+function VehicleDialog({ vehicle, onClose, onSaved }) {
+    const dialogRef = useRef(null);
+    const [form, setForm] = useState(vehicle ? {
+        registrationNumber: vehicle.registrationNumber, 
+        make: vehicle.make, 
+        model: vehicle.model,
+        modelYear: vehicle.modelYear, 
+        availabilityStatus: vehicle.availabilityStatus,
+    } : { ...emptyForm });
+    const [saving, setSaving] = useState(false);
+    const [error, setError] = useState('');
 
-function unwrapList(response) {
-    if (Array.isArray(response)) return response;
-    if (Array.isArray(response?.data)) return response.data;
-    if (Array.isArray(response?.results)) return response.results;
-    return [];
-}
+    //open the dialog and restore the previous keyboard focus when it closes
+    useEffect(() => {
+        const dialog = dialogRef.current;
+        const previousFocus = document.activeElement;
 
-function getField(vehicle, ...keys) {
-    for (const key of keys) {
-        if(vehicle?.[key] !== undefined && vehicle?.[key] !== null) {
-            return vehicle[key];
+        dialog.showModal();
+        return () => { dialog.close(); previousFocus?.focus(); };
+    }, []);
+
+    function handleChange(event) {
+        const { name, value } = event.target;
+        setForm((current) => ({ ...current, [name]: value }));
+    }
+
+    //validate vehicle details and submit a create or update request
+    async function handleSubmit(event) {
+        event.preventDefault();
+        if (saving) return;
+        const modelYear = Number(form.modelYear);
+
+        if (!form.registrationNumber.trim() || !form.make.trim() || !form.model.trim()) {
+            setError('Registration number, make, and model are required.'); return;
+        }
+
+        if (!Number.isInteger(modelYear) || modelYear < 1900 || modelYear > 2100) {
+            setError('Enter a valid model year.'); return;
+        }
+
+        // Existing vehicle API fields are mapped at this boundary only.
+        const payload = {
+            registrationNumber: form.registrationNumber.trim(), make: form.make.trim(), model: form.model.trim(),
+            modelYear: modelYear, availabilityStatus: form.availabilityStatus,
+        };
+
+        setSaving(true); 
+        setError('');
+
+        try {
+            if (vehicle) {
+                await api.put(`/vehicles/${vehicle.vehicleId}`, payload);
+            }
+            else {
+                await api.post('/vehicles', payload);
+            }
+
+            onSaved();
+        } catch (requestError) { 
+            setError(requestError.message || 'Unable to save this vehicle.'); 
+        }
+        finally { 
+            setSaving(false); 
         }
     }
 
-    return undefined;
-}
+    return <dialog ref={dialogRef} className="booking_dialog" aria-labelledby="vehicle_dialog_title"
+        onCancel={(event) => { event.preventDefault(); if (!saving) onClose(); }}>
+        <div className="booking_dialog_heading">
+            <div>
+                <p className="portal_eyebrow">FLEET MANAGEMENT</p>
+                <h2 id="vehicle_dialog_title">{vehicle ? 'Edit vehicle' : 'Add vehicle'}</h2>
+            </div>
 
-function StatusBadge({status}) {
-    const normalised = String(status || 'Unknown').toUpperCase().replaceAll('_', '-');
+            <button className="dialog_close" type="button" aria-label="Close vehicle form" onClick={onClose} disabled={saving}>
+                ×
+            </button>
+        </div>
 
-    return(
-        <span className={`status-badge status-${normalised.toLowerCase().replaceAll(' ', '_')}`}>
-            {normalised.replaceAll('_', ' ')}
-        </span>
-    );
+        <form className="booking_form" onSubmit={handleSubmit}>
+            <label>
+                Registration number
+                <input 
+                name="registrationNumber" 
+                value={form.registrationNumber} 
+                onChange={handleChange} 
+                required 
+                autoFocus 
+                disabled={saving}/>
+            </label>
+
+            <div className="booking_dates">
+                <label>Make
+                    <input 
+                    name="make" 
+                    value={form.make} 
+                    onChange={handleChange} 
+                    required 
+                    disabled={saving}/>
+                </label>
+
+                <label>
+                    Model
+                    <input 
+                    name="model" 
+                    value={form.model} 
+                    onChange={handleChange} 
+                    required 
+                    disabled={saving}/>
+                </label>
+            </div>
+
+            <div className="booking_dates">
+                <label>
+                    Model year
+                    <input 
+                    type="number" 
+                    name="modelYear" 
+                    min="1900" 
+                    max="2100" 
+                    value={form.modelYear} 
+                    onChange={handleChange} 
+                    required disabled={saving}/>
+                </label>
+
+                <label>
+                    Vehicle status
+                    <select 
+                    name="availabilityStatus" 
+                    value={form.availabilityStatus} 
+                    onChange={handleChange} 
+                    disabled={saving}>
+                        {vehicleStatuses.map((status) => <option key={status}>{status}</option>)}
+                    </select>
+                </label>
+            </div>
+
+            {error && <p className="portal_message portal_error" role="alert">{error}</p>}
+
+            <div className="booking_actions">
+                <button 
+                type="button" 
+                className="aw_button aw_button_secondary" 
+                disabled={saving} 
+                onClick={onClose}>
+                    Cancel
+                </button>
+
+                <button 
+                type="submit" 
+                className="aw_button" 
+                disabled={saving}>
+                    {saving ? 'Saving…' : vehicle ? 'Save changes' : 'Add vehicle'}
+                </button>
+            </div>
+        </form>
+    </dialog>;
 }
 
 function Vehicles() {
     const [vehicles, setVehicles] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
-    const [saving, setSaving] = useState(false);
     const [search, setSearch] = useState('');
     const [statusFilter, setStatusFilter] = useState('All');
-    const [modalOpen, setModalOpen] = useState(false);
-    const [editingVehicle, setEditingVehicle] = useState(null);
-    const [form, setForm] = useState(emptyForm);
-    const [formError, setFormError] = useState('');
+    const [dialogState, setDialogState] = useState(null);
+    const [reloadCount, setReloadCount] = useState(0);
+    const [deletingId, setDeletingId] = useState(null);
 
-    const loadVehicles = useCallback(async () => {
-        setLoading(true);
-        setError('');
-
-        try {
-            const response = await api.get('/vehicles');
-            setVehicles(unwrapList(response));
-        }
-        catch(error) {
-            setError(error.message || 'Could not load vehicles.');
-        }
-        finally {
-            setLoading(false);
-        }
-    }, []);
-
+    //load vehicles on opening or refresh and ignore responses after leaving the page
     useEffect(() => {
-        loadVehicles();
-    }, [loadVehicles]);
+        let active = true;
+        setLoading(true); setError('');
+        api.get('/vehicles').then((result) => {
+            const rows = result?.data ?? result;
 
-    const filteredVehicles = useMemo(() => {
-        const query = String(search ?? '').trim().toLowerCase();
-
-        return vehicles.filter((vehicle) => {
-            const registrationNum = String(getField(vehicle, 'registrationNumber', 'registrationNumber') || '').toLowerCase();
-            const make = String(getField(vehicle, 'make') || '').toLowerCase();
-            const model = String(getField(vehicle, 'model') || '').toLowerCase();
-            const modelYear = String(getField(vehicle, 'modelYear') || '');
-            const availabilityStatus = String(getField(vehicle, 'availabilityStatus') || '');
-
-            const matchesSearch = !query || registrationNum.includes(query) | make.includes(query) || model.includes(query) || modelYear.includes(query);
-
-            const matchesStatus = statusFilter === 'All' || availabilityStatus == statusFilter;
-
-            return matchesSearch && matchesStatus;
-        });
-    }, [vehicles, search, statusFilter]);
-
-    function openCreateModal() {
-        setEditingVehicle(null);
-        setForm({...emptyForm});
-        setFormError('');
-        setModalOpen(true);
-    }
-
-    function openEditModal(vehicle) {
-        setEditingVehicle(vehicle);
-
-        setForm({
-            registrationNumber: getField(vehicle, 'registartionNumber', 'registrationNumber') || '',
-            make: getField(vehicle, 'make') || '',
-            modelYear: getField(vehicle, 'modelYear') || new Date().getFullYear(),
-            availabilityStatus: getField(vehicle, 'availabilityStatus') || 'Available'
-        });
-
-        setFormError('');
-        setModalOpen(true);
-    }
-
-    function closeModal() {
-        if(saving) return;
-        setModalOpen(false);
-        setEditingVehicle(null);
-        setFormError('');
-    }
-
-    function handleChange(event) {
-        const {name, value} = event.target;
-
-        setForm((current) => ({
-            ...current,
-            [name]: value
-        }));
-    }
-
-    async function handleSubmit(event) {
-        event.preventDefault();
-        setFormError('');
-
-        const registrationNumber = form.registrationNumber.trim();
-        const make = form.make.trim();
-        const model = form.model.trim();
-        const modelYear = Number(form.modelYear);
-
-        if(!registrationNumber || !make || !model || !form.modelYear) {
-            setFormError('Please make sure all required fields are completed.');
-            return;
-        }
-
-        if(!Number.isInteger(modelYear) || modelYear < 1900 || modelYear > 2100) {
-            setFormError('Please provide a valid vehicle year.');
-            return;
-        }
-
-        const payload = {
-            registrationNumber, make, model, modelYear, availabilityStatus: form.availabilityStatus
-        };
-
-        setSaving(true);
-
-        try {
-            if(editingVehicle) {
-                const vehicleId = getField(editingVehicle, 'vehicleId', 'id');
-
-                await api.put(`/vehicles/${vehicleId}`, payload);
-            }
-            else{
-                await api.post('/vehicles', payload);
+            if (!Array.isArray(rows)) {
+                throw new Error('The server returned an invalid vehicle list.');
             }
 
-            setModalOpen(false);
-            setEditingVehicle(null);
-            await loadVehicles();
-        }
-        catch(error) {
-            setFormError(error.message || 'The vehicle could not be saved.');
-        }
-        finally {
-            setSaving(false);
-        }
-    }
+            if (active) setVehicles(rows);
+        }).catch((requestError) => { 
+            if (active) setError(requestError.message); 
+        }).finally(() => { 
+            if (active) setLoading(false); 
+        });
 
+        return () => { active = false; };
+    }, [reloadCount]);
+
+    //confirm vehicle deletion and refresh the list after success
     async function handleDelete(vehicle) {
-        const registrationNumber = getField('registrationNumber') || 'this vehicle';
+        if (deletingId !== null || !window.confirm(`Delete vehicle ${vehicle.registrationNumber}? This cannot be undone.`)) return;
 
-        const confirmed = window.confirm(`Are you sure you want to delete ${registrationNumber} from the system? 
-            This action cannot be undone.`);
-        
-        if(!confirmed) return;
+        setDeletingId(vehicle.vehicleId); setError('');
 
-        const vehicleId = getField(vehicle, 'vehicleId', 'id');
-
-        try {
-            setError('');
-            await api.delete(`/vehicles/${vehicleId}`);
-            await loadVehicles();
+        try { 
+            await api.delete(`/vehicles/${vehicle.vehicleId}`); 
+            setReloadCount((count) => count + 1); 
         }
-        catch(error) {
-            setError(error.message || 
-                'Unable to delete this vehicle as it may be referenced in trips, vehicle allocations, or maintenace records.');
+        catch (requestError) { 
+            setError(requestError.message); 
+        }
+        finally { 
+            setDeletingId(null); 
         }
     }
 
-    const counts = {
-        totalVehicles: vehicles.length,
-        availableVehicles: vehicles.filter((vehicle) => getField(vehicle, 'availabilityStatus') === 'Available').length,
-        allocatedVehicles: vehicles.filter((vehicle) => getField(vehicle, 'availabilityStatus') === 'Allocated').length,
-        maintenance: vehicles.filter((vehicle) => getField(vehicle, 'availabilityStatus') === 'Maintenance').length
-    };
+    //filter vehicles by search text and availability status
+    const searchText = search.trim().toLowerCase();
+    const filteredVehicles = vehicles.filter((vehicle) =>
+        `${vehicle.registrationNumber} ${vehicle.make} ${vehicle.model} ${vehicle.modelYear}`.toLowerCase().includes(searchText)
+        && (statusFilter === 'All' || vehicle.availabilityStatus === statusFilter));
 
-    return(
-        <div className="vehicles-page">
-            <div className='page-heading'>
-                <div>
-                    <h1>Fleet vehicles</h1>
-                    <p>Manage your vehicles, registration numbers, and availability.</p>
-                </div>
-
-                <button type='button' className='btn btn-primary' onClick={openCreateModal}>
-                    <span aria-hidden='true'>+</span> Add vehicle
-                </button>
+    return <div className="vehicles-page">
+        <div className="page-heading">
+            <div>
+                <h1>Fleet vehicles</h1>
+                <p>Manage your vehicles, registration numbers, and availability.</p>
             </div>
 
-            <section className='stats-grid vehicle-stats'>
-                <div className='stat-card'>
-                    <div className='stat-label'>Total Vehicles</div>
-                    <div className='stat-value'>{counts.totalVehicles}</div>
-                    <p className='stat-note'>Registered in your fleet</p>
-                </div>
-
-                <div className='stat-card'>
-                    <div className='stat-label'>Available</div>
-                    <div className='stat-value'>{counts.availableVehicles}</div>
-                    <p className='stat-note'>Ready for allocation</p>
-                </div>
-
-                <div className='stat-card'>
-                    <div className='stat-label'>Allocated</div>
-                    <div className='stat-value'>{counts.allocatedVehicles}</div>
-                    <p className='stat-note'>Allocated for driver use</p>
-                </div>
-
-                <div className='stat-card'>
-                    <div className='stat-label'>In Maintenance</div>
-                    <div className='stat-value'>{counts.maintenance}</div>
-                    <p className='stat-note'>Gone for maintenance</p>
-                </div>
-            </section>
-
-            <section className='card vehicle-table-card'>
-                <div className='vehicle-toolbar'>
-                    <div>
-                        <h2>All vehicles</h2>
-                        <p>Search and manage your registered fleet vehicles.</p>
-                    </div>
-
-                    <div className='vehicle-filters'>
-                        <input 
-                        className='search-input' 
-                        type='search' 
-                        aria-label='Search vehicles'
-                        placeholder='Search vehicle registration, make, or model...' 
-                        value={search}
-                        onChange={(event) => setSearch(event.target.value)}/>
-
-                        <select
-                        className='vehicle-status-filter' 
-                        value={statusFilter} 
-                        onChange={(event) => setStatusFilter(event.target.value)} 
-                        aria-label='Filter vehicles by availability status'>
-                            <option value="All">All statuses</option>
-                            {validStatuses.map((status) => (
-                                <option key={status} value={status}>
-                                    {status.replaceAll('_', ' ')}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
-                </div>
-
-                {error && (
-                    <div className='error-message vehilce-message' role='alert'>
-                        {error}
-                        <button 
-                        type='button'
-                        className='vehicle-dismiss-error'
-                        onClick={() => setError('')}
-                        aria-label='Dismiss error'>
-                            ×
-                        </button>
-                    </div>
-                )}
-
-                {loading ? (
-                    <div className='loading-state'>Loading vehicles...</div>
-                ) : filteredVehicles.length === 0 ? (
-                    <div className='empty-state'>
-                        <div className='vehicle-empty-icon'>▣</div>
-                        <h3>
-                            {vehicles.length === 0 ? 'No vehicles registered yet' : 'No matching vehicles'}
-                        </h3>
-                        <p>
-                            {vehicles.length === 0 ? 'Add your first vehicle to start building your fleet.' :
-                            'Try changing your search or status criteria.'}
-                        </p>
-
-                        {vehicles.length === 0 && (
-                            <button
-                            type='button'
-                            className='btn btn-primary'
-                            onClick={openCreateModal}>
-                                Add your first vehicle
-                            </button>
-                        )}
-                    </div>
-                ) : (
-                    <>
-                        <div className='table-container'>
-                            <table className='vehicles-table'>
-                                <thead>
-                                    <tr>
-                                        <th>Vehicle</th>
-                                        <th>Registration Number</th>
-                                        <th>Model Year</th>
-                                        <th>Status</th>
-                                        <th className='actions-heading'>Actions</th>
-                                    </tr>
-                                </thead>
-
-                                <tbody>
-                                    {filteredVehicles.map((vehicle) => {
-                                        const vehicleId = getField(vehicle, 'vehicleId', 'id');
-
-                                        return (
-                                            <tr key={vehicleId}>
-                                                <td>
-                                                    <div className='vehicle-identity'>
-                                                        <div className='vehicle-thumbnail'>
-                                                            <span aria-hidden='true'>▣</span>
-                                                        </div>
-                                                        <div>
-                                                            <strong>
-                                                                {getField(vehicle, 'make')} {getField(vehicle, 'model')}
-                                                            </strong>
-                                                            <span>Fleet vehicle</span>
-                                                        </div>
-                                                    </div>
-                                                </td>
-
-                                                <td>
-                                                    <span className='registration-number'>
-                                                        {getField(vehicle, 'registrationNumber')}
-                                                    </span>
-                                                </td>
-
-                                                <td>
-                                                    {getField(vehicle, 'modelYear')}
-                                                </td>
-
-                                                <td>
-                                                    <StatusBadge status={getField(vehicle, 'availabilityStatus')}/>
-                                                </td>
-
-                                                <td>
-                                                    <div className='vehicle-actions'>
-                                                        <button
-                                                        type='button'
-                                                        className='btn btn-secondary btn-small'
-                                                        onClick={() => openEditModal(vehicle)}>
-                                                            Edit
-                                                        </button>
-
-                                                        <button
-                                                        type='button'
-                                                        className='btn btn-delete btn-small'
-                                                        onClick={() => handleDelete(vehicle)}>
-                                                            Delete
-                                                        </button>
-                                                    </div>
-                                                </td>
-                                            </tr>
-                                        )
-                                    })}
-                                </tbody>
-                            </table>
-                        </div>
-
-                        <div className='vehicle-table-footer'>
-                            Showing {filteredVehicles.length} of {vehicles.length} vehicles
-                        </div>
-                    </>
-                )}
-            </section>
-
-            {modalOpen && (
-                <div className='modal-overlay' onMouseDown={(event) => {
-                    if(event.target === event.currentTarget) closeModal();
-                }}>
-                    <section
-                    className='vehicle-modal'
-                    aria-modal='true'
-                    aria-labelledby='vehicle-modal-title'
-                    role='dialog'>
-                        <div className='vehicle-modal-header'>
-                            <div>
-                                <span className='dashboard-eyebrow'>FLEET MANAGEMENT</span>
-                                <h2 id='vehicle=-modal-title'>
-                                    {editingVehicle ? 'Edit vehicle' : 'Add vehicle'}
-                                </h2>
-                                <p>
-                                    {editingVehicle ? 'Update this vehicle\'s details.' :
-                                    'Enter the details of the vehicle you want to register.'}
-                                </p>
-                            </div>
-
-                            <button
-                            type='button'
-                            aria-label='Close dialog'
-                            className='modal-close'
-                            onClick={closeModal}
-                            disabled={saving}>
-                                ×
-                            </button>
-                        </div>
-
-                        <form onSubmit={handleSubmit}>
-                            <div className='form-grid'>
-                                <div className='form-group'>
-                                    <label htmlFor="registrationNumber">
-                                        Registration number *
-                                    </label>
-                                    <input 
-                                    id='registrationNumber'
-                                    name='registrationNumber'
-                                    value={form.registrationNumber}
-                                    onChange={handleChange}
-                                    placeholder='e.g. AB 12 CD GP'
-                                    required/>
-                                </div>
-
-                                <div className='form-group'>
-                                    <label htmlFor="modelYear">
-                                        Model Year *
-                                    </label>
-                                    <input 
-                                    id='modelYear'
-                                    name='modelYear'
-                                    type='number'
-                                    min='1900'
-                                    max='2100'
-                                    value={form.modelYear}
-                                    onChange={handleChange}
-                                    required/>
-                                </div>
-
-                                <div className='form-group'>
-                                    <label htmlFor="make">
-                                        Make *
-                                    </label>
-                                    <input 
-                                    id='make'
-                                    name='make'
-                                    value={form.make}
-                                    onChange={handleChange}
-                                    placeholder='e.g. BMW'
-                                    required/>
-                                </div>
-
-                                <div className='form-group'>
-                                    <label htmlFor="model">
-                                        Model *
-                                    </label>
-                                    <input 
-                                    id='model'
-                                    name='model'
-                                    value={form.model}
-                                    onChange={handleChange}
-                                    placeholder='e.g. 3 Series'
-                                    required/>
-                                </div>
-
-                                <div className='form-group'>
-                                    <label htmlFor="availabilityStatus">
-                                        Vehicle status *
-                                    </label>
-                                    <select
-                                    id='availabilityStatus'
-                                    name='availabilityStatus'
-                                    value={form.availabilityStatus}
-                                    onChange={handleChange}
-                                    required>
-                                        {validStatuses.map((status) => (
-                                            <option key={status} value={status}>
-                                                {status.replaceAll('_', ' ')}
-                                            </option>
-                                        ))}
-                                    </select>
-                                </div>
-                            </div>
-
-                            {formError && (
-                                <div className='error-message vehicle-form-error' role='alert'>
-                                    {formError}
-
-                                </div>
-                            )}
-
-                            <div className='form-actions'>
-                                <button
-                                type='button'
-                                className='btn btn-secondary'
-                                onClick={closeModal}
-                                disabled={saving}>
-                                    Cancel
-                                </button>
-
-                                <button
-                                type='submit'
-                                className='btn btn-primary'
-                                disabled={saving}>
-                                    {saving ? 'Saving...' : editingVehicle ? 'Save changes' : 'Add vehicle'}
-                                </button>
-                            </div>
-                        </form>
-                    </section>
-                </div>
-            )}
+            <button 
+            className="aw_button" 
+            type="button" 
+            onClick={() => setDialogState({ vehicle: null })}>
+                + Add vehicle
+            </button>
         </div>
-    );
+
+        <section className="stats-grid vehicle-stats">
+            {[['Total Vehicles', vehicles.length], ['Available', vehicles.filter((vehicle) => vehicle.availabilityStatus === 'Available').length],
+                ['Allocated', vehicles.filter((vehicle) => vehicle.availabilityStatus === 'Allocated').length],
+                ['In Maintenance', vehicles.filter((vehicle) => vehicle.availabilityStatus === 'Maintenance').length]].map(([label, value]) =>
+                <div className="stat-card" key={label}>
+                    <div className="stat-label">{label}</div>
+                    <div className="stat-value">{value}</div>
+                </div>)}
+        </section>
+
+        <section className="card vehicle-table-card">
+            {/*display vehicle filters, records and management actions*/}
+            <div className="vehicle-toolbar">
+                <div>
+                    <h2>All vehicles</h2>
+                    <p>Search and manage your registered fleet vehicles.</p>
+                </div>
+
+                <div className="vehicle-filters">
+                    <input 
+                    className="search-input" 
+                    type="search" 
+                    aria-label="Search vehicles" 
+                    value={search}
+                    onChange={(event) => setSearch(event.target.value)} 
+                    placeholder="Search registration, make or model" />
+
+                    <select 
+                    className="vehicle-status-filter" 
+                    aria-label="Filter vehicles by availability status" 
+                    value={statusFilter}
+                    onChange={(event) => setStatusFilter(event.target.value)}>
+                        <option value="All">All statuses</option>
+                        {vehicleStatuses.map((status) => 
+                        <option key={status}>{status}</option>
+                        )}
+                    </select>
+                </div>
+            </div>
+            {error && <p role="alert" className="portal_message portal_error">{error}</p>}
+
+            <VehicleImageManager />
+
+            {loading ? <p className="loading-state">Loading vehicles…</p>
+                : !filteredVehicles.length ? <p className="portal_empty">
+                    {vehicles.length ? 'No matching vehicles.' : 'No vehicles registered yet.'}
+                    </p>
+                : <div className="table-container">
+                    <table className="vehicles-table">
+                        <thead>
+                            <tr>
+                                <th>Vehicle</th>
+                                <th>Registration Number</th>
+                                <th>Model Year</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>{filteredVehicles.map((vehicle) => 
+                            <tr key={vehicle.vehicleId}>
+                                <td><strong>{vehicle.make} {vehicle.model}</strong></td>
+                                <td>{vehicle.registrationNumber}</td>
+                                <td>{vehicle.modelYear}</td>
+                                <td>
+                                    <span className={`status-badge status-${vehicle.availabilityStatus.toLowerCase()}`}>
+                                        {vehicle.availabilityStatus}
+                                    </span>
+                                </td>
+                                <td>
+                                    <div className="vehicle-actions">
+                                        <button className="btn btn-secondary btn-small" type="button" onClick={() => setDialogState({ vehicle })}>
+                                            Edit
+                                        </button>
+                                        <button className="btn btn-delete btn-small" type="button" disabled={deletingId !== null} onClick={() => handleDelete(vehicle)}>
+                                            Delete
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>)}
+                        </tbody>
+                    </table>
+                </div>}
+            <div className="vehicle-table-footer">
+                Showing {filteredVehicles.length} of {vehicles.length} vehicles
+            </div>
+        </section>
+
+        {dialogState && <VehicleDialog vehicle={dialogState.vehicle} onClose={() => setDialogState(null)} onSaved={() => {
+            setDialogState(null); setReloadCount((count) => count + 1);
+        }} />}
+    </div>;
 }
 
 export default Vehicles;

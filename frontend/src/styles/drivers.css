@@ -1,0 +1,459 @@
+/*style the driver page layout and headings*/
+.drivers_page { 
+    color: var(--color-text, #17202c); 
+}
+
+.drivers_page_heading, .drivers_toolbar, .drivers_modal_heading { 
+    display: flex; 
+    align-items: flex-start; 
+    justify-content: space-between; 
+    gap: 20px; 
+}
+.drivers_page_heading { 
+    align-items: center; 
+    margin-bottom: 24px; 
+}
+
+.drivers_page_heading h2 { 
+    margin: 0 0 8px; 
+    font-size: 27px; 
+    letter-spacing: -.7px; 
+}
+
+.drivers_page_heading p, .drivers_toolbar p { 
+    margin: 0; 
+    font-size: 13px; 
+    line-height: 1.6; 
+    color: var(--color-muted, #64748b); 
+}
+
+.drivers_page_heading .drivers_eyebrow, .drivers_eyebrow { 
+    margin: 0 0 10px; 
+    color: var(--color-primary, #2563eb); 
+    font-size: 10px; font-weight: 700; 
+    letter-spacing: 1.7px; 
+}
+
+/*define driver action buttons and their interaction states*/
+.drivers_button { 
+    display: inline-flex; 
+    justify-content: center; 
+    align-items: center; 
+    flex-shrink: 0; 
+    min-height: 42px; 
+    padding: 10px 16px; 
+    color: white; 
+    background: var(--color-primary, #2563eb); 
+    border: 1px solid transparent; 
+    border-radius: 8px; 
+    font: inherit; 
+    font-size: 12px; 
+    font-weight: 700; 
+    cursor: pointer; 
+}
+
+.drivers_button:hover:not(:disabled) { 
+    background: var(--color-primary-hover, #1d4ed8); 
+}
+
+.drivers_secondary { 
+    color: var(--color-text, #17202c); 
+    background: white; 
+    border-color: var(--color-border, #e4e8ee); 
+}
+
+.drivers_secondary:hover:not(:disabled) { 
+    background: #edf2f8;
+}
+
+.drivers_button:disabled { 
+    cursor: not-allowed; 
+    opacity: .6; 
+}
+
+.drivers_small { 
+    min-height: 32px; 
+    padding: 6px 12px; 
+    font-size: 11px; 
+}
+
+/*arrange driver summary cards, directory filters and form inputs*/
+.drivers_stats { 
+    display: grid; 
+    grid-template-columns: repeat(4,minmax(0,1fr)); 
+    gap: 18px; 
+    margin-bottom: 24px; 
+}
+
+.drivers_stat, .drivers_card { 
+    background: white; 
+    border: 1px solid var(--color-border, #e4e8ee); 
+    border-radius: 13px; 
+    box-shadow: 0 2px 5px #10182806; 
+}
+
+.drivers_stat { 
+    display: grid; 
+    gap: 18px; 
+    padding: 22px; 
+}
+
+.drivers_stat span { 
+    font-size: 12px; 
+    color: var(--color-muted, #64748b); 
+}
+
+.drivers_stat strong { 
+    font-family: 'Manrope', sans-serif; 
+    font-size: 31px; 
+    letter-spacing: -1px; 
+}
+
+.drivers_card { 
+    padding: 24px; 
+}
+
+.drivers_toolbar { 
+    align-items: center; 
+    margin-bottom: 22px; 
+}
+
+.drivers_toolbar h2 { 
+    margin: 0 0 6px; 
+    font-size: 20px; 
+}
+
+.drivers_filters { 
+    display: flex; 
+    gap: 12px; 
+    margin-bottom: 22px; 
+}
+
+.drivers_filters label:first-child { 
+    flex: 1; 
+}
+
+.drivers_filters input, .drivers_filters select, .drivers_form input { 
+    width: 100%; 
+    min-width: 0; 
+    min-height: 44px; 
+    padding: 11px 13px; 
+    border: 1px solid #d9e0e8; 
+    border-radius: 8px; 
+    color: var(--color-text, #17202c); 
+    background: white; 
+    font: inherit; 
+    font-size: 12px; 
+}
+
+.drivers_filters select { 
+    min-width: 210px; 
+}
+
+.drivers_page :focus-visible, .drivers_modal :focus-visible { 
+    outline: 3px solid #a8c5ff; 
+    outline-offset: 2px;
+ }
+
+ /*distinguish valid, expiring, expired and unknown licence statuses*/
+.drivers_badge { 
+    display: inline-block; 
+    padding: 5px 9px; 
+    border-radius: 6px; 
+    font-size: 10px; 
+    font-weight: 700; 
+    white-space: nowrap; 
+}
+
+.drivers_valid { 
+    color: #147648; 
+    background: #e7f6ee; 
+}
+
+.drivers_expiring { 
+    color: #8c641a; 
+    background: #fff4d8; 
+}
+
+.drivers_expired { 
+    color: #b42318; 
+    background: #fef3f2; 
+}
+
+.drivers_unknown { 
+    color: #64748b; 
+    background: #f0f3f7; 
+}
+
+.drivers_footer { 
+    margin: 18px 0 0; 
+    font-size: 11px; 
+    color: #64748b; 
+    line-height: 1.6; 
+}
+
+/*style the scrollable driver directory and driver identities*/
+.drivers_table_scroll { 
+    max-width: 100%; 
+    overflow-x: auto; 
+}
+
+.drivers_table { 
+    border-collapse: collapse; 
+    width: 100%; 
+    min-width: 930px; 
+    font-size: 12px; 
+}
+
+.drivers_table th, .drivers_table td { 
+    padding: 16px 12px; 
+    text-align: left; 
+    border-bottom: 1px solid var(--color-border, #e4e8ee); 
+}
+
+.drivers_table th { 
+    color: #64748b; 
+    background: #f7f9fc; 
+    font-size: 11px; 
+    font-weight: 600; 
+}
+
+.drivers_table td { 
+    overflow-wrap: anywhere; 
+    max-width: 260px; 
+}
+
+.drivers_identity { 
+    display: flex; 
+    align-items: center; 
+    gap: 12px; 
+}
+
+.drivers_identity > div { 
+    display: grid; 
+    gap: 5px; 
+}
+
+.drivers_identity > div > span { 
+    color: #64748b; 
+    font-size: 11px; 
+}
+
+.drivers_avatar { 
+    display: grid; 
+    flex-shrink: 0; 
+    place-items: center; 
+    width: 38px; 
+    height: 38px; 
+    border-radius: 10px; 
+    background: #edf3ff; 
+    color: #2563eb; 
+    font-weight: 700; 
+}
+
+/*style the driver dialog, backdrop and registration or editing form*/
+.drivers_modal { 
+    width: min(670px,calc(100% - 32px)); 
+    max-height: calc(100dvh - 32px); 
+    overflow-y: auto; 
+    padding: 28px; 
+    color: #17202c; 
+    background: #fff; 
+    border: 1px solid #e4e8ee; 
+    border-radius: 16px; 
+    box-shadow: 0 24px 80px #0004; 
+}
+
+.drivers_modal::backdrop { 
+    background: #090e169e; 
+    backdrop-filter: blur(4px); 
+}
+
+.drivers_modal_heading h2 { 
+    margin: 0 0 8px; 
+    font-size: 23px; 
+}
+
+.drivers_modal_heading p:last-child { 
+    margin: 0; 
+    color: #64748b; 
+    font-size: 12px; 
+}
+
+.drivers_close { 
+    display: grid; 
+    place-items: center; 
+    width: 34px; 
+    height: 34px; 
+    flex-shrink: 0; 
+    color: #64748b; 
+    background: #f4f6f8; 
+    border: 0; 
+    border-radius: 8px; 
+    font-size: 24px; 
+}
+
+.drivers_form { 
+    display: grid; 
+    gap: 24px; 
+    margin-top: 26px; 
+}
+
+.drivers_form fieldset { 
+    min-width: 0; 
+    margin: 0; 
+    padding: 0; 
+    border: 0; 
+}
+
+.drivers_form legend { 
+    padding: 0; 
+    margin-bottom: 16px; 
+    font-size: 13px; 
+    font-weight: 700; 
+}
+
+.drivers_form_grid { 
+    display: grid; 
+    grid-template-columns: repeat(2,minmax(0,1fr)); 
+    gap: 18px; 
+}
+
+.drivers_form label, .drivers_password_field { 
+    display: grid; 
+    gap: 8px; 
+    color: #344054; 
+    font-size: 12px; 
+    font-weight: 600; 
+}
+
+.drivers_password_field { 
+    margin-top: 18px; 
+}
+
+.drivers_password_field > div { 
+    position: relative; 
+}
+
+.drivers_password_field input { 
+    padding-right: 65px; 
+}
+
+.drivers_password_field button { 
+    position: absolute; 
+    top: 0; 
+    right: 12px; 
+    height: 100%; 
+    border: 0; 
+    color: #2563eb; 
+    background: transparent; 
+    font: inherit; 
+    font-size: 11px; 
+}
+
+.drivers_password_field p { 
+    margin: 0; 
+    color: #64748b; 
+    font-size: 11px; 
+    font-weight: 400; 
+}
+
+.drivers_form_actions { 
+    display: flex; 
+    justify-content: flex-end; 
+    gap: 10px; 
+}
+
+/*display success, error and empty-state feedback*/
+.drivers_notice { 
+    padding: 14px 18px; 
+    border: 1px solid; 
+    border-radius: 8px; 
+    font-size: 13px; 
+    line-height: 1.6; 
+}
+
+.drivers_notice p { 
+    color: inherit; 
+    margin: 0 0 10px; 
+}
+
+.drivers_success { 
+    color: #147648; 
+    background: #e7f6ee; 
+    border-color: #b3dfc8; 
+}
+
+.drivers_error { 
+    color: #b42318; 
+    background: #fef3f2; 
+    border-color: #fecdca; 
+}
+
+.drivers_empty { 
+    padding: 40px 16px; 
+    text-align: center; 
+    color: #64748b; 
+    font-size: 13px; 
+}
+
+.drivers_empty h3 { 
+    margin: 0 0 10px; 
+    font-size: 17px; 
+}
+
+.drivers_empty p { 
+    margin-bottom: 18px; 
+    line-height: 1.7; 
+}
+
+/*keep accessibility text available to screen readers while hiding it visually*/
+.drivers_sr_only { 
+    position: absolute; 
+    width: 1px; 
+    height: 1px; 
+    margin: -1px; 
+    padding: 0; 
+    overflow: hidden; 
+    clip-path: inset(50%); 
+    white-space: nowrap; 
+    border: 0; 
+}
+
+/*adapt summary cards, filters and forms for smaller screens*/
+@media(max-width:1000px) { 
+    .drivers_stats { 
+        grid-template-columns: repeat(2,minmax(0,1fr)); 
+    } 
+}
+
+@media(max-width:600px) { 
+    .drivers_page_heading, .drivers_toolbar { 
+        align-items: flex-start; 
+        flex-direction: column; 
+    } 
+    .drivers_filters { 
+        flex-direction: column; 
+    } 
+    .drivers_card { 
+        padding: 18px; 
+    } 
+    .drivers_form_grid { 
+        grid-template-columns: 1fr; 
+    } 
+    .drivers_modal { 
+        padding: 22px; 
+    } 
+    .drivers_stat { 
+        padding: 18px; 
+    } 
+    .drivers_stats { 
+        gap: 12px; 
+    } 
+    .drivers_stat span { 
+        font-size: 11px; 
+    } 
+    .drivers_stat strong { 
+        font-size: 27px; 
+    } 
+}

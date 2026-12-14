@@ -1,21 +1,22 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {api} from '../services/api';
-import Maintenance from "./maintenance";
 
 const emptyData = {
     vehicles: [],
     drivers: [],
-    allocations: [],
+    bookings: [],
     trips: [],
     maintenance: []
 };
 
+//prepare API values, dates, distances and statuses for the dashboard
 function unwrapList(response) {
     if(Array.isArray(response)) return response;
     if(Array.isArray(response?.data)) return response.data;
     if(Array.isArray(response?.data?.data)) return response.data.data;
     if(Array.isArray(response?.results)) return response.results;
+    return [];
 }
 
 function getField(record, ...keys) {
@@ -62,6 +63,7 @@ function normaliseStatus(value) {
     return String(value ?? '').trim().toUpperCase().replaceAll(' ', '_');
 }
 
+//define reusable dashboard badges, summary cards and section headings
 function StatusBadge({status}) {
     const normalised = normaliseStatus(status);
     const label = normalised ? normalised.replaceAll('_', ' ') : 'Unknown';
@@ -78,17 +80,17 @@ function StatCard({icon, label, value, note, link}) {
                 <span className="stat-label">{label}</span>
                 <span className="stat-icon" aria-hidden="true">{icon}</span>
             </div>
-            <div className="start-value">{value}</div>
+            <div className="stat-value">{value}</div>
             <p className="stat-note">{note}</p>
         </Link>
     );
 }
 
-function SectionHeader({title, link, linkText = 'View all'}) {
+function SectionHeader({title, link, link_text = 'View all'}) {
     return(
         <div className="card-header">
             <h2>{title}</h2>
-            <Link to={link} className="dashboard-view-link">{linkText}</Link>
+            <Link to={link} className="dashboard-view-link">{link_text}</Link>
         </div>
     );
 }
@@ -99,6 +101,7 @@ function Dashboard() {
     const [error, setError] = useState('');
     const [lastUpdated, setLastUpdated] = useState(null);
 
+    //load dashboard lists together and retain successful results if individual requests fail
     const loadDashboard = useCallback(async () => {
         setLoading(true);
         setError('');
@@ -106,7 +109,7 @@ function Dashboard() {
         const endpoints = [
             ['vehicles', '/vehicles'],
             ['drivers', '/drivers'],
-            ['allocations', '/allocations'],
+            ['bookings', '/bookings'],
             ['trips', '/trips'],
             ['maintenance', '/maintenance'],
         ];
@@ -138,10 +141,12 @@ function Dashboard() {
         setLoading(false);
     }, []);
 
+    //load dashboard data when the page opens
     useEffect(() => {
         loadDashboard();
     }, [loadDashboard]);
 
+    //calculate fleet totals, active allocations, upcoming maintenance and recent trips
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
@@ -150,30 +155,30 @@ function Dashboard() {
 
     const vehicles = data.vehicles;
     const drivers = data.drivers;
-    const allocations = data.allocations;
+    const bookings = data.bookings;
     const trips = data.trips;
     const maintenance = data.maintenance;
 
     const vehicleStatus = (vehicle) => normaliseStatus(getField(vehicle, 'availabilityStatus'));
 
-    const availableVehicles = vehicles.filter((vehicle) => vehicleStatus(vehicle) === 'Available').length;
-    const allocatedVehicles = vehicles.filter((vehicle) => vehicleStatus(vehicle) === 'Allocated').length;
-    const vehiclesInMaintenance = vehicles.filter((vehicle) => vehicleStatus(vehicle) === 'Maintenance').length;
-    const inactiveVehicles = vehicles.filter((vehicle) => vehicleStatus(vehicle) === 'Inactive').length;
+    const availableVehicles = vehicles.filter((vehicle) => vehicleStatus(vehicle) === 'AVAILABLE').length;
+    const allocatedVehicles = vehicles.filter((vehicle) => vehicleStatus(vehicle) === 'ALLOCATED').length;
+    const maintenanceVehilces = vehicles.filter((vehicle) => vehicleStatus(vehicle) === 'MAINTENANCE').length;
+    const inactiveVehicles = vehicles.filter((vehicle) => vehicleStatus(vehicle) === 'INACTIVE').length;
 
-    const activeAllocations = allocations.filter((allocation) => {
+    const activeBookings = bookings.filter((allocation) => {
         const start = asDate(getField(allocation, 'startDate', 'startDate'));
         const end = asDate(getField(allocation, 'endDate', 'endDate'));
 
-        return start && end && start <= today && end >= today;
+        return start && start <= today && (!end || end >= today);
     });
 
     const upcomingMaintenance = maintenance.filter((record) => {
-        const status = normaliseStatus(getField(record, 'availabilityStatus'));
+        const status = normaliseStatus(getField(record, 'maintenanceStatus'));
         const scheduled = asDate(getField(record, 'scheduledDate', 'scheduledDate'));
 
         return(
-            scheduled && scheduled >= today && scheduled <= nextWeek && !['Completed', 'Cancelled'].includes(status)
+            scheduled && scheduled >= today && scheduled <= nextWeek && !['COMPLETED', 'CANCELLED'].includes(status)
         );
     }).sort((a, b) => {
         const first = asDate(getField(a, 'scheduledDate', 'scheduledDate'));
@@ -217,6 +222,7 @@ function Dashboard() {
             ) : (
                 <>
                     <section className="stats-grid">
+                        {/*display summary totals with links to the related management pages*/}
                         <StatCard icon="▣" 
                         label="Total vehicles" 
                         value={vehicles.length} 
@@ -226,14 +232,14 @@ function Dashboard() {
                         <StatCard icon="♙" 
                         label="Registered drivers" 
                         value={drivers.length} 
-                        note={`${activeAllocations.length} active allocations`} 
+                        note={`${activeBookings.length} active bookings`} 
                         link="/drivers"/>
 
                         <StatCard icon="⇄" 
-                        label="Current vehicle allocations" 
-                        value={activeAllocations.length} 
+                        label="Current vehicle bookings" 
+                        value={activeBookings.length} 
                         note={`Active today`} 
-                        link="/allocations"/>
+                        link="/bookings"/>
 
                         <StatCard icon="⚙" 
                         label="Upcoming maintenance" 
@@ -243,6 +249,7 @@ function Dashboard() {
                     </section>
 
                     <section className="dashboard-grid">
+                        {/*display fleet availability and detailed operational summaries*/}
                         <div className="card">
                             <SectionHeader title="Fleet status" link="/vehicles"/>
 
@@ -250,7 +257,7 @@ function Dashboard() {
                                 {[
                                     {label: 'Available', count: availableVehicles, color: '#159957'},
                                     {label: 'Allocated', count: allocatedVehicles, color: '#2563eb'},
-                                    {label: 'Maintenance', count: vehiclesInMaintenance, color: '#d99213'},
+                                    {label: 'Maintenance', count: maintenanceVehilces, color: '#d99213'},
                                     {label: 'Inactive', count: inactiveVehicles, color: '#94a3b8'}
                                 ].map((item) => {
                                     const percentage = vehicles.length ? (item.count / vehicles.length) * 100 : 0;
@@ -310,9 +317,9 @@ function Dashboard() {
                             <SectionHeader title="Recent trips" link="/trips"/>
 
                             {recentTrips.length === 0 ? (
-                                <div className="=empty-state">No trips have been recorded yet.</div>
+                                <div className="empty-state">No trips have been recorded yet.</div>
                             ) : (
-                                <div classsName="table-container">
+                                <div className="table-container">
                                     <table>
                                         <thead>
                                             <tr>
@@ -323,8 +330,8 @@ function Dashboard() {
                                         </thead>
                                         <tbody>
                                             {recentTrips.map((trip) => {
-                                                const distance = getField(trip, 'distance') ?? 
-                                                (Number(getField(trip, 'endOdometer', 'endOdomoter')) - Number(getField(trip, 'startOdometer', 'startOdometer')));
+                                                const distance = getField(trip, 'distanceTravelled') ?? 
+                                                (Number(getField(trip, 'endOdometerReading')) - Number(getField(trip, 'startOdometerReading')));
 
                                                 return(
                                                     <tr key={getField(trip, 'tripId', 'tripId')}>
@@ -368,7 +375,7 @@ function Dashboard() {
                                                         `Vehicle #${getField(record, 'vehicleId', 'vehicleId') ?? '-'}`}
                                                     </td>
                                                     <td>{formatDate(getField(record, 'scheduledDate', 'scheduledDate'))}</td>
-                                                    <td><StatusBadge status={getField(record, 'availabilityStatus')}/></td>
+                                                    <td><StatusBadge status={getField(record, 'maintenanceStatus')}/></td>
                                                 </tr>
                                             ))}
                                         </tbody>

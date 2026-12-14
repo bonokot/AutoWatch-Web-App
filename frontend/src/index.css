@@ -1,6 +1,7 @@
 /* Google Fonts */
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
 
+/*define shared fonts, colours and layout dimensions*/
 :root {
 font-family: 'DM Sans', sans-serif;
 color: #17202c;
@@ -25,6 +26,7 @@ text-rendering: optimizeLegibility;
 --header-height: 78px;
 }
 
+/*apply consistent sizing, typography and default element styles*/
 * {
   box-sizing: border-box;
   }
@@ -85,12 +87,13 @@ p {
 color: var(--color-muted);
 }
 
+/*arrange the sidebar and main content across the application*/
 .app-layout {
 display: flex;
 min-height: 100vh;
 }
 
-/* Sidebar */
+/*sidebar styling*/
 .sidebar {
 position: fixed;
 inset: 0 auto 0 0;
@@ -221,7 +224,7 @@ color: #929dad;
 font-size: 11px;
 }
 
-/* Main area and header */
+/*styling for the main area and header*/
 .main-area {
 min-width: 0;
 min-height: 100vh;
@@ -302,56 +305,7 @@ margin: 0 auto;
 padding: 30px 32px 40px;
 }
 
-/* Shared cards and page sections */
-.page-heading {
-display: flex;
-align-items: center;
-justify-content: space-between;
-gap: 16px;
-margin-bottom: 24px;
-}
-
-.page-heading p {
-margin: 0;
-font-size: 13px;
-}
-
-.card {
-min-width: 0;
-padding: 22px;
-background: var(--color-surface);
-border: 1px solid var(--color-border);
-border-radius: 13px;
-box-shadow: 0 2px 5px rgba(16, 24, 40, 0.025);
-}
-
-.card h2,
-.card h3 {
-margin-bottom: 18px;
-}
-
-.card-header {
-display: flex;
-align-items: center;
-justify-content: space-between;
-gap: 12px;
-margin-bottom: 18px;
-}
-
-.card-header h2,
-.card-header h3 {
-margin: 0;
-}
-
-.muted {
-color: var(--color-muted);
-}
-
-.text-small {
-font-size: 12px;
-}
-
-/* Dashboard statistics */
+/*styling for the manager dashboard stats*/
 .stats-grid {
 display: grid;
 grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -405,7 +359,56 @@ color: var(--color-muted);
 font-size: 11px;
 }
 
-/* Tables */
+/*styles the cards and page sections that are shared by the pages*/
+.page-heading {
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 16px;
+margin-bottom: 24px;
+}
+
+.page-heading p {
+margin: 0;
+font-size: 13px;
+}
+
+.card {
+min-width: 0;
+padding: 22px;
+background: var(--color-surface);
+border: 1px solid var(--color-border);
+border-radius: 13px;
+box-shadow: 0 2px 5px rgba(16, 24, 40, 0.025);
+}
+
+.card h2,
+.card h3 {
+margin-bottom: 18px;
+}
+
+.card-header {
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 12px;
+margin-bottom: 18px;
+}
+
+.card-header h2,
+.card-header h3 {
+margin: 0;
+}
+
+.muted {
+color: var(--color-muted);
+}
+
+.text-small {
+font-size: 12px;
+}
+
+/*styling for tables*/
 .table-container {
 width: 100%;
 overflow-x: auto;
@@ -452,7 +455,7 @@ color: var(--color-muted);
 text-align: center;
 }
 
-/* Status labels */
+/*styles the labels showing the vehicle, licence and booking status*/
 .status-badge {
 display: inline-flex;
 align-items: center;
@@ -497,7 +500,7 @@ color: #667085;
 background: #eef0f3;
 }
 
-/* Buttons */
+/*styling for buttons*/
 .btn {
 display: inline-flex;
 align-items: center;
@@ -536,7 +539,34 @@ color: #fff;
 background: var(--color-danger);
 }
 
-/* Inputs and forms */
+/*styles loading messages, error messaegs, and success messages*/
+.loading-state,
+.error-message,
+.success-message {
+padding: 18px;
+border-radius: 9px;
+font-size: 13px;
+}
+
+.loading-state {
+color: var(--color-muted);
+background: #fff;
+border: 1px solid var(--color-border);
+}
+
+.error-message {
+color: #b42318;
+background: #fef3f2;
+border: 1px solid #fecdca;
+}
+
+.success-message {
+color: #067647;
+background: #ecfdf3;
+border: 1px solid #abefc6;
+}
+
+/*styling for forms and their input aareas*/
 .form-grid {
 display: grid;
 grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -599,34 +629,7 @@ margin-top: 22px;
 max-width: 320px;
 }
 
-/* Loading, error and messages */
-.loading-state,
-.error-message,
-.success-message {
-padding: 18px;
-border-radius: 9px;
-font-size: 13px;
-}
-
-.loading-state {
-color: var(--color-muted);
-background: #fff;
-border: 1px solid var(--color-border);
-}
-
-.error-message {
-color: #b42318;
-background: #fef3f2;
-border: 1px solid #fecdca;
-}
-
-.success-message {
-color: #067647;
-background: #ecfdf3;
-border: 1px solid #abefc6;
-}
-
-/* Dashboard content layout */
+/*determines how dashbaord content is laid out*/
 .dashboard-grid {
 display: grid;
 grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
@@ -634,7 +637,7 @@ gap: 20px;
 margin-bottom: 20px;
 }
 
-/* Responsive */
+/*responsive styling for smaller screens*/
 @media (max-width: 1200px) {
 :root {
 --sidebar-width: 225px;
@@ -739,7 +742,7 @@ padding: 16px;
 }
 
 
-/* Dashboard welcome banner */
+/*styles the dashboard's welcome banner*/
 .dashboard-welcome {
   display: flex;
   align-items: center;
@@ -831,60 +834,7 @@ padding: 16px;
   margin-bottom: 0;
 }
 
-.fleet-status-list {
-  display: flex;
-  flex-direction: column;
-  gap: 23px;
-  padding: 12px 0 5px;
-}
-
-.fleet-status-item {
-  display: grid;
-  grid-template-columns: minmax(95px, 1fr) minmax(70px, 1.5fr) 28px 38px;
-  align-items: center;
-  gap: 14px;
-}
-
-.fleet-status-label {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  color: #344054;
-  font-size: 12px;
-}
-
-.fleet-status-dot {
-  width: 8px;
-  height: 8px;
-  flex-shrink: 0;
-  border-radius: 50%;
-}
-
-.fleet-status-bar {
-  height: 6px;
-  overflow: hidden;
-  background: #edf0f4;
-  border-radius: 10px;
-}
-
-.fleet-status-fill {
-  height: 100%;
-  border-radius: inherit;
-  transition: width 0.3s ease;
-}
-
-.fleet-status-item > strong {
-  color: var(--color-text);
-  font-size: 12px;
-  text-align: right;
-}
-
-.fleet-status-percent {
-  color: var(--color-muted);
-  font-size: 11px;
-  text-align: right;
-}
-
+/*arrange dashboard summary items with icons, details and status badges*/
 .dashboard-list {
   display: flex;
   flex-direction: column;
@@ -989,8 +939,62 @@ padding: 16px;
   }
 }
 
+/*display fleet availability counts and proportional status bars.*/
+.fleet-status-list {
+  display: flex;
+  flex-direction: column;
+  gap: 23px;
+  padding: 12px 0 5px;
+}
 
-/* Vehicles page */
+.fleet-status-item {
+  display: grid;
+  grid-template-columns: minmax(95px, 1fr) minmax(70px, 1.5fr) 28px 38px;
+  align-items: center;
+  gap: 14px;
+}
+
+.fleet-status-label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #344054;
+  font-size: 12px;
+}
+
+.fleet-status-dot {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+
+.fleet-status-bar {
+  height: 6px;
+  overflow: hidden;
+  background: #edf0f4;
+  border-radius: 10px;
+}
+
+.fleet-status-fill {
+  height: 100%;
+  border-radius: inherit;
+  transition: width 0.3s ease;
+}
+
+.fleet-status-item > strong {
+  color: var(--color-text);
+  font-size: 12px;
+  text-align: right;
+}
+
+.fleet-status-percent {
+  color: var(--color-muted);
+  font-size: 11px;
+  text-align: right;
+}
+
+/*styling for elements specific to the vehicles page */
 .vehicle-stats {
   margin-top: 0;
 }
@@ -1162,6 +1166,7 @@ padding: 16px;
   font-weight: 600;
 }
 
+/*style the vehicle modal overlay, form container and close button*/
 .modal-overlay {
   position: fixed;
   inset: 0;

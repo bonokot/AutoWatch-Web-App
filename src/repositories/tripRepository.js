@@ -1,5 +1,6 @@
 const db = require('../config/database');
 
+//insert a manual trip record and return its generated ID
 async function createTrip(vehicleId, driverId, startDateTime, endDateTime, startOdometerReading, endOdometerReading, tripPurpose) {
     const [result] = await db.execute(
         `INSERT INTO Trip 
@@ -11,6 +12,7 @@ async function createTrip(vehicleId, driverId, startDateTime, endDateTime, start
     return result.insertId;
 }
 
+//retrieve trips with vehicle details, driver names and calculated distance, newest first
 async function getAllTrips() {
     const [rows] = await db.execute(
         `SELECT
@@ -30,6 +32,7 @@ async function getAllTrips() {
     return rows;
 }
 
+//retrieve one trip with its vehicle details, driver name and calculated distance
 async function getTripById(tripId) {
     const [rows] = await db.execute(
         `SELECT
@@ -50,6 +53,7 @@ async function getTripById(tripId) {
     return rows[0];
 }
 
+//update the selected trip's details and return the affected row count
 async function updateTrip(tripId, vehicleId, driverId, startDateTime, endDateTime, startOdometerReading, endOdometerReading, tripPurpose ) {
     const [result] = await db.execute(
         `UPDATE Trip
@@ -62,6 +66,7 @@ async function updateTrip(tripId, vehicleId, driverId, startDateTime, endDateTim
     return result.affectedRows;
 }
 
+//delete the selected trip and return the affected row count
 async function deleteTrip(tripId) {
     const [result] = await db.execute(
         `DELETE FROM Trip

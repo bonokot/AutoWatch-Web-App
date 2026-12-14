@@ -1,5 +1,6 @@
 const db = require('../config/database');
 
+//insert the user into the manager table using the caller's transaction connection
 async function registerManager(connection, userId) {
     await connection.execute(
         `INSERT INTO Manager (userId)
@@ -8,6 +9,7 @@ async function registerManager(connection, userId) {
     );
 }
 
+//retrieve all managers by joining the user and manager tables
 async function getAllManagers() {
     const [rows] = await db.execute(
         `SELECT u.userId, u.firstName, u.lastName, u.email, u.phoneNumber, u.createdAt
@@ -19,6 +21,7 @@ async function getAllManagers() {
     return rows;
 }
 
+//retrieve the manager profile matching the supplied ID
 async function getManagerById(userId) {
     const [rows] = await db.execute(
         `SELECT u.userId, u.firstName, u.lastName, u.email, u.phoneNumber, u.createdAt
@@ -32,6 +35,7 @@ async function getManagerById(userId) {
     return rows[0];
 }
 
+//delete the manager's user record and return the affected rows
 async function deleteManager(userId) {
     const [result] = await db.execute(
         `DELETE FROM User

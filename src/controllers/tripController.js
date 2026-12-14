@@ -1,5 +1,6 @@
 const tripService = require('../services/tripService');
 
+//create a manual trip from the request body and return its generated ID
 async function createTrip(req, res) {
     try {
         const tripId = await tripService.createTrip(req.body);
@@ -16,6 +17,7 @@ async function createTrip(req, res) {
     }
 }
 
+//return all recorded trips as a JSON response
 async function getAllTrips(req, res) {
     try {
         const trips = await tripService.getAllTrips();
@@ -29,6 +31,7 @@ async function getAllTrips(req, res) {
     }
 }
 
+//retrieve the trip matching the ID supplied in the URL
 async function getTripById(req, res) {
     try {
         const trip = await tripService.getTripById(req.params.id);
@@ -43,6 +46,7 @@ async function getTripById(req, res) {
     }
 }
 
+//update the selected trip using the submitted details
 async function updateTrip(req, res) {
     try {
         await tripService.updateTrip(req.params.id, req.body);
@@ -59,6 +63,7 @@ async function updateTrip(req, res) {
     }
 }
 
+//delete the selected trip and return a confirmation message
 async function deleteTrip(req, res) {
     try {
         await tripService.deleteTrip(req.params.id);

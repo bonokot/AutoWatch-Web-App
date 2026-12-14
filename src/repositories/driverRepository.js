@@ -1,5 +1,6 @@
 const db = require('../config/database');
 
+//insert the driver's licence details using the caller's transaction connection
 async function registerDriver(connection, userId, licenceNumber, licenceType, licenceExpiry) {
     const [result] = await connection.execute(
         `INSERT INTO Driver
@@ -10,6 +11,7 @@ async function registerDriver(connection, userId, licenceNumber, licenceType, li
     return result.insertId;
 }
 
+//join user and driver records to retrieve profile and licence info together
 async function getAllDrivers() {
     const [rowsToReturn] = await db.execute(
         `SELECT 
@@ -23,8 +25,8 @@ async function getAllDrivers() {
     return rowsToReturn;
 }
 
+//retrieve the drivers profile and licence info using the supplied user ID
 async function getDriverById(userId) {
-    //get all details of the driver that matches the user ID
     const [rowsToReturn] = await db.execute(
         `SELECT 
         u.userId, u.firstName, u.lastName, u.email, u.phoneNumber,
@@ -39,8 +41,8 @@ async function getDriverById(userId) {
     return rowsToReturn[0];
 }
 
+//retrieve the driver matching the supplied ID
 async function getDriverByLicence(licenceNumber) {
-    //retrieve a driver from the database that matches the given license number
     const [rowsToReturn] = await db.execute(
         `SELECT *
         FROM Driver 
@@ -51,13 +53,14 @@ async function getDriverByLicence(licenceNumber) {
     return rowsToReturn[0];
 }
 
+//update the linked user and driver records in a single transaction
 async function updateDriver(userId, firstName, lastName, email, phoneNumber, licenceNumber, licenceType, licenceExpiry) {
     const connection = await db.getConnection();
 
     try {
         await connection.beginTransaction();
 
-        //update the fields in the user table
+        //update the driver's profile info in the user table
         await connection.execute(
             `UPDATE User
             SET firstName = ?, lastName = ?, email = ?, phoneNumber = ?
@@ -65,30 +68,30 @@ async function updateDriver(userId, firstName, lastName, email, phoneNumber, lic
             [firstName, lastName, email, phoneNumber, userId]
         );
 
-        //then use the connection to continue the transaction and update driver-specific fields
+        //update the driver's licence info in the driver table using the same transaction
         await connection.execute(
             `UPDATE Driver
-            SET licenceNumber = ?, licenceType = ?, licenceEcpiry = ?
+            SET licenceNumber = ?, licenceType = ?, licenceExpiry = ?
             WHERE userId = ?`,
             [licenceNumber, licenceType, licenceExpiry, userId]
         );
 
-        //commit the changes
         await connection.commit();
     }
     catch (error) {
-        //roll back changes upon failure
+        //Undo update if either operation fails
         await connection.rollback();
         throw error;
     }
     finally {
+        //return the database connection to the pool
         connection.release();
     }
 
 }
 
+//delete the driver's user record
 async function deleteDriver(userId) {
-    //deletes the driver from the user and driver table using cascading delete
     const [result] = await db.execute(
         `DELETE FROM User
         WHERE userId = ?`,

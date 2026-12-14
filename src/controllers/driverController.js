@@ -1,5 +1,6 @@
 driverService = require('../services/driverService');
 
+//register a new driver and return the shared user ID as the driver ID
 async function registerDriver(req, res) {
     try {
         const userId = await driverService.registerDriver(req.body);
@@ -16,6 +17,8 @@ async function registerDriver(req, res) {
     }
 }
 
+
+//return all drivers with their account details
 async function getAllDrivers(req, res) {
     try {
         const drivers = await driverService.getAllDrivers();
@@ -29,6 +32,7 @@ async function getAllDrivers(req, res) {
     }
 }
 
+//return a specific driver's account info using the supplied ID
 async function getDriverById(req, res) {
     try {
         const driver = await driverService.getDriverById(req.params.id);
@@ -42,6 +46,7 @@ async function getDriverById(req, res) {
     }
 }
 
+//submit the selected driver's account info changes to the service
 async function updateDriver(req, res) {
     try {
         await driverService.updateDriver(req.params.id, req.body);
@@ -57,6 +62,7 @@ async function updateDriver(req, res) {
     }
 }
 
+//delete the driver matching the supplied ID and return a confirmation message
 async function deleteDriver(req, res) {
     try {
         await driverService.deleteDriver(req.params.id);

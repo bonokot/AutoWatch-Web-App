@@ -1,10 +1,11 @@
 import { NavLink } from "react-router-dom";
 
+//define the manager navigation labels, routes and icons.
 const navigation = [
     {label: 'Dashboard', path: '/dashboard', icon: '⌂'},
+    {label: 'Bookings', path: '/bookings', icon: '▤'},
     {label: 'Vehicles', path: '/vehicles', icon: '▣'},
     {label: 'Drivers', path: '/drivers', icon: '♙'},
-    {label: 'Vehicle Allocations', path: '/allocations', icon: '⇄'},
     {label: 'Trips', path: '/trips', icon: '↗'},
     {label: 'Maintenance', path: '/maintenance', icon: '⚙'},
     {label: 'Users', path: '/users', icon: '♧'}
@@ -28,9 +29,10 @@ function Sidebar() {
             </div>
 
             <nav className="sidebar-navigation">
+                {/*generate navigation links and highlight the current page*/}
                 {navigation.map((item) => (
-                    <NavLink key={item.path} to={item.path} className={({isActive}) => 
-                    `nav-link ${isActive ? 'active' : ''}`}>
+                    <NavLink key={item.path} to={item.path} className={({ isActive: is_active }) => 
+                    `nav-link ${is_active ? 'active' : ''}`}>
                         <span className="nav-icon">{item.icon}</span>
                         <span>{item.label}</span>
                     </NavLink>

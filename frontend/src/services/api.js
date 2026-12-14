@@ -1,31 +1,39 @@
-//This class helps us in avoiding the redundancy of writing code to fetch data from the API
+//the client returns parsed JSON directly, matching the existing frontend contract
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/autoWatchApi').replace(/\/$/, '');
 
-const API_BASE_URL = 'http://localhost:8080/autoWatchApi';
-
+//send an API request with the stored token and parse any JSON response
 async function request(endpoint, options = {}) {
-    const response = await fetch(
-        `${API_BASE_URL}${endpoint}`,
-        {
-            headers: {
-                'Content-Type': 'application/json',
-                ...options.headers
-            },
-            ...options
-        }
-    );
+    const token = localStorage.getItem('token');
+    const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+        ...options,
+        headers: {
+            'Content-Type': 'application/json',
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+            ...options.headers,
+        },
+    });
+    const contentType = response.headers.get('content-type');
+    const data = response.status !== 204 && contentType?.includes('application/json')
+        ? await response.json() : null;
 
-    const data = await response.json();
-
-    if(!response.ok) {
-        throw new Error(data.message || 'An error occured when getting the response.');
+    //preserve the server message, response status and error data for callers
+    if (!response.ok) {
+        const error = new Error(data?.message || `The request failed (${response.status}).`);
+        error.status = response.status;
+        error.data = data;
+        throw error;
     }
 
     return data;
 }
 
-export const api = {
+//provide shared methods for JSON-based API operations
+const api = {
     get: (endpoint) => request(endpoint),
-    post: (endpoint, data) => request(endpoint, {method: 'POST', body: JSON.stringify(data)}),
-    put: (endpoint, data) => request(endpoint, {method: 'PUT', body: JSON.stringify(data)}),
-    delete: (endpoint) => request(endpoint, {method: 'DELETE'})
+    post: (endpoint, data) => request(endpoint, { method: 'POST', body: JSON.stringify(data) }),
+    put: (endpoint, data) => request(endpoint, { method: 'PUT', body: JSON.stringify(data) }),
+    delete: (endpoint) => request(endpoint, { method: 'DELETE' }),
+    patch: (endpoint, data) => request(endpoint, { method: 'PATCH', body: JSON.stringify(data) }),
 };
+
+export { api };

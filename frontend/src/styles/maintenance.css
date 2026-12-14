@@ -1,0 +1,143 @@
+/*arrange maintenance actions, filters and record descriptions*/
+.maintenance_actions { 
+    display: flex; 
+    flex-wrap: wrap; 
+    align-items: center; 
+    gap: 8px; 
+}
+
+.maintenance_filters { 
+    display: grid; 
+    grid-template-columns: 2fr repeat(3, 1fr); 
+    gap: 14px; 
+    margin-bottom: 22px; 
+}
+
+.maintenance_page .stat-value { 
+    font-size: clamp(20px, 2vw, 31px); 
+    overflow-wrap: anywhere; 
+}
+
+.maintenance_page button:disabled, .maintenance_dialog button:disabled { 
+    cursor: default; 
+    opacity: 0.6; 
+}
+
+.maintenance_description { 
+    min-width: 190px; 
+    max-width: 320px; 
+    overflow-wrap: anywhere; 
+}
+
+.maintenance_description p { 
+    margin: 6px 0 0; 
+    line-height: 1.5; 
+    white-space: pre-wrap; 
+}
+
+.maintenance_count { 
+    margin: 18px 0 0; 
+}
+
+/*style the maintenance form dialog, backdrop and controls*/
+.maintenance_dialog { 
+    width: min(680px, calc(100% - 32px)); 
+    max-height: calc(100dvh - 32px); 
+    overflow-y: auto; 
+    padding: 26px; 
+    color: var(--color-text); 
+    background: var(--color-surface); 
+    border: 1px solid var(--color-border); 
+    border-radius: 14px; 
+}
+
+.maintenance_dialog::backdrop { 
+    background: rgba(16, 20, 25, 0.55); 
+}
+
+.maintenance_dialog_heading { 
+    display: flex; 
+    align-items: flex-start; 
+    justify-content: space-between; 
+    gap: 16px; 
+    margin-bottom: 20px; 
+}
+
+.maintenance_dialog_heading h2 { 
+    margin-bottom: 8px; 
+}
+
+.maintenance_dialog_heading p { 
+    margin-bottom: 0; 
+    font-size: 13px; 
+}
+
+.maintenance_close { 
+    flex-shrink: 0; 
+    width: 36px; 
+    height: 36px; 
+    padding: 0; 
+    border: 1px solid var(--color-border); 
+    border-radius: 8px; 
+    background: #fff; 
+    color: var(--color-text); 
+    font-size: 24px; 
+}
+
+.maintenance_fieldset { 
+    min-width: 0; 
+    margin: 0; 
+    padding: 0; 
+    border: 0; 
+}
+
+.maintenance_dialog .error-message { 
+    margin: 16px 0 0; 
+}
+
+/*style maintenance status badges and overdue warnings*/
+.maintenance_badge { 
+    display: inline-block; 
+    padding: 5px 9px; 
+    border-radius: 20px; 
+    font-size: 11px; 
+    font-weight: 700; 
+    white-space: nowrap; 
+}
+
+.maintenance_scheduled { 
+    color: #8a5b00; 
+    background: #fff4d8; 
+}
+
+.maintenance_in_progress { 
+    color: #245ac3; 
+    background: #eaf1ff; 
+}
+
+.maintenance_completed { 
+    color: #13804a; 
+    background: #e8f7ee; 
+}
+
+.maintenance_overdue { 
+    display: block; 
+    margin-top: 6px; 
+    color: #b42318; 
+}
+
+/*reduce filter columns and dialog spacing on smaller screens*/
+@media (max-width: 1100px) { 
+    .maintenance_filters { 
+        grid-template-columns: repeat(2, minmax(0, 1fr)); 
+    } 
+}
+
+@media (max-width: 560px) { 
+    .maintenance_filters { 
+        grid-template-columns: 1fr; 
+    } 
+    .maintenance_dialog { 
+        padding: 20px; 
+    } 
+}

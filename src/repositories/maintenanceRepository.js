@@ -1,5 +1,6 @@
 const db = require('../config/database');
 
+//insert a maintenance record and return its generated ID
 async function createMaintenanceRecord(vehicleId, maintenanceType, scheduledDate, completedDate, odometerReading, cost, description, maintenanceStatus) {
     const [result] = await db.execute(
         `INSERT INTO Maintenance
@@ -11,6 +12,7 @@ async function createMaintenanceRecord(vehicleId, maintenanceType, scheduledDate
     return result.insertId;
 }
 
+//retrieve maintenance records with vehicle details, ordered by scheduled date descending.
 async function getAllMaintenanceRecords() {
     const [rows] = await db.execute(
         `SELECT m.maintenanceId, m.vehicleId, v.registrationNumber, v.make, v.model, m.maintenanceType, 
@@ -24,6 +26,7 @@ async function getAllMaintenanceRecords() {
     return rows;
 }
 
+//retrieve one maintenance record with its associated vehicle details
 async function getMaintenanceRecordById(maintenanceId) {
     const [rows] = await db.execute(
         `SELECT m.maintenanceId, m.vehicleId, v.registrationNumber, v.make, v.model, m.maintenanceType, 
@@ -38,6 +41,7 @@ async function getMaintenanceRecordById(maintenanceId) {
     return rows[0];
 }
 
+//update the selected maintenance record and return the affected row count
 async function updateMaintenanceRecord(maintenanceId, vehicleId, maintenanceType, scheduledDate, completedDate, odometerReading, cost, description, maintenanceStatus) {
     const [result] = await db.execute(
         `UPDATE Maintenance
@@ -50,6 +54,7 @@ async function updateMaintenanceRecord(maintenanceId, vehicleId, maintenanceType
     return result.affectedRows;
 }
 
+//delete the selected maintenance record and return the affected row count
 async function deleteMaintenanceRecord(maintenanceId) {
     const [result] = await db.execute(
         `DELETE FROM Maintenance

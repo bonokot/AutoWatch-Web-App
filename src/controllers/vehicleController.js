@@ -1,8 +1,8 @@
 const vehicleService = require('../services/vehicleService');
 
+//register the vehicle using the supplied detailsl in the request body
 async function registerVehicle(req, res) {
     try {
-        //attempt to register a new vehicle
         const vehicleId = await vehicleService.registerVehicle(req.body);
 
         res.status(201).json({
@@ -11,46 +11,43 @@ async function registerVehicle(req, res) {
         });
     }
     catch (error) {
-        //display error message on failure
         res.status(400).json({
             message: error.message
         });
     }
 }
 
+//retrieve all vehicles for the JSON response
 async function getAllVehicles(req, res) {
     try {
-        //return all vehicles
         const vehicles = await vehicleService.getAllVehicles();
 
         res.status(200).json(vehicles);
     }
     catch (error) {
-        //error message upon failure
         res.status(500).json({
             message: error.message
         });
     }
 }
 
+//get the vehicle matching the ID supplied in the URL
 async function getVehicleById(req, res) {
     try {
-        //get a vehicle using its ID
         const vehicle = await vehicleService.getVehicleById(req.params.id);
 
         res.status(200).json(vehicle);
     }
     catch(error) {
-        //error message upon failure
         res.status(404).json({
             message: error.message
         });
     }
 }
 
+//update the selected vehicle using the details submitted in the JSON bodyy
 async function updateVehicleDetails(req, res) {
     try {
-        //update vehicle info
         await vehicleService.updateVehicleDetails(req.params.id, req.body);
 
         res.status(200).json({
@@ -58,16 +55,15 @@ async function updateVehicleDetails(req, res) {
         });
     }
     catch (error) {
-        //error message upon failure
         res.status(400).json({
             message: error.message
         });
     }
 }
 
+//delete the vehicle matching the ID in the URL
 async function deleteVehicle(req, res) {
     try {
-        //delete a vehicle
         await vehicleService.deleteVehicle(req.params.id);
 
         res.status(200).json({
@@ -75,7 +71,6 @@ async function deleteVehicle(req, res) {
         });
     }
     catch(error) {
-        //error messag eupon failure
         res.status(404).json({
             message: error.message
         });

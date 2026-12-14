@@ -1,5 +1,6 @@
 const managerService = require('../services/managerService');
 
+//register a manager and return the shared user ID as the manager ID
 async function registerManager(req,res) {
     try {
         const userId = await managerService.registerManager(req.body);
@@ -16,6 +17,7 @@ async function registerManager(req,res) {
     }
 }
 
+//Return all manager accounts in the form of a JSON response
 async function getAllManagers(req, res) {
     try {
         const managers = await managerService.getAllManagers();
@@ -29,6 +31,7 @@ async function getAllManagers(req, res) {
     }
 }
 
+//return the manager matching the supplied ID in the URL
 async function getManagerById(req, res) {
     try {
         const manager = await managerService.getManagerById(req.params.id);
@@ -42,6 +45,7 @@ async function getManagerById(req, res) {
     }
 }
 
+//delete the manager matching the supplied ID and return a success message
 async function deleteManager(req, res) {
     try {
         await managerService.deleteManager(req.params.id);

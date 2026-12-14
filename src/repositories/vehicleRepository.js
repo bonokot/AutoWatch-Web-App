@@ -1,7 +1,7 @@
 const db = require('../config/database');
 
+//insert a new vehicle record and return its ID
 async function registerVehicle(registrationNumber, make, model, modelYear, availabilityStatus) {
-    //register a new vehicle on the system
     const [result] = await db.execute(
         `INSERT INTO Vehicle (registrationNumber, make, model, modelYear, availabilityStatus)
         VALUES (?, ?, ?, ?, ?)`,
@@ -11,8 +11,8 @@ async function registerVehicle(registrationNumber, make, model, modelYear, avail
     return result.insertId;
 }
 
+//retrieve all vehicles with the stored availabiltiy statuses
 async function getAllVehicles() {
-    //get all stored vehicles from the database
     const [rows] = await db.execute(
         `SELECT vehicleId, registrationNumber, make, model, modelYear, availabilityStatus, createdAt
         FROM Vehicle`
@@ -21,8 +21,8 @@ async function getAllVehicles() {
     return rows;
 }
 
+//retrive a specific vehicle that matches the supplied ID
 async function getVehicleById(vehicleId) {
-    //get details for a specific vehicle using its ID
     const [rows] = await db.execute(
         `SELECT vehicleId, registrationNumber, make, model, modelYear, availabilityStatus, createdAt
         FROM Vehicle
@@ -33,8 +33,8 @@ async function getVehicleById(vehicleId) {
     return rows[0];
 }
 
+//retrieve a specific vehicle that matches that supplied registration number
 async function getVehicleByRegNum(registrationNumber) {
-    //get details for a specific vehicle using its registration number
     const [rows] = await db.execute(
         `SELECT vehicleId, registrationNumber, make, model, modelYear, availabilityStatus, createdAt
         FROM Vehicle
@@ -45,8 +45,8 @@ async function getVehicleByRegNum(registrationNumber) {
     return rows[0];
 }
 
-async function updateVehicleDetails(vehicleId, registrationNumber, make, model, modelYear, availabilityStatus) {
-    //update the information pertaining to a specific vehicle 
+//update the details of the selected vehicle and return the number of affected rows
+async function updateVehicleDetails(vehicleId, registrationNumber, make, model, modelYear, availabilityStatus) { 
     const [result] = await db.execute(
         `UPDATE Vehicle
         SET registrationNumber = ?, make = ?, model = ?, modelYear = ?, availabilityStatus = ?
@@ -57,8 +57,8 @@ async function updateVehicleDetails(vehicleId, registrationNumber, make, model, 
     return result.affectedRows;
 }
 
+//delete the vehicle matching the supplied ID and return the affected rows
 async function deleteVehicle(vehicleId) {
-    //delete a vehicle from the database
     const [result] = await db.execute(
         `DELETE FROM Vehicle
         WHERE vehicleId = ?`,

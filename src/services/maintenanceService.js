@@ -1,9 +1,11 @@
 const vehicleRepo = require('../repositories/vehicleRepository');
 const maintenanceRepo = require('../repositories/maintenanceRepository');
 
+//define the maintenance statuses and job types accepted by the service
 const MAINTENANCE_STATUSES = ['Scheduled', 'In Progress', 'Completed'];
 const MAINTENANCE_TYPES = ['Service', 'Repair', 'Tyre Replacement', 'Brake Service', 'Battery Replacement', 'Other'];
 
+//check the submitted details and vehicle before creating a maintenance record
 async function createMaintenanceRecord(maintenanceData) {
     const {vehicleId, maintenanceType, scheduledDate, completedDate, odometerReading, cost, description, maintenanceStatus} = maintenanceData;
 
@@ -35,6 +37,7 @@ async function createMaintenanceRecord(maintenanceData) {
         throw new Error('The cost cannot be negative.');
     }
 
+    //confirm that the vehicle exists before saving the maintenance record
     const vehicle = await vehicleRepo.getVehicleById(vehicleId);
 
     if(!vehicle) {
@@ -45,10 +48,12 @@ async function createMaintenanceRecord(maintenanceData) {
         completedDate || null, odometerReading, cost, description || null, status);
 }
 
+//retrieve all maintenance records through the repository
 async function getAllMaintenanceRecords() {
     return await maintenanceRepo.getAllMaintenanceRecords();
 }
 
+//retrieve the selected record and reject the request if it does not exist
 async function getMaintenanceRecordById(maintenanceId) {
     const maintenance = await maintenanceRepo.getMaintenanceRecordById(maintenanceId);
 
@@ -59,6 +64,7 @@ async function getMaintenanceRecordById(maintenanceId) {
     return maintenance;
 }
 
+//confirm the record exists and check its replacement details before saving changes
 async function updateMaintenanceRecord(maintenanceId, maintenanceData) {
     const existingMaintenance = await maintenanceRepo.getMaintenanceRecordById(maintenanceId);
 
@@ -106,6 +112,7 @@ async function updateMaintenanceRecord(maintenanceId, maintenanceData) {
         completedDate || null, odometerReading, cost, description || null, status);
 }
 
+//confirm that the maintenance record exists before requesting deletion
 async function deleteMaintenanceRecord(maintenanceId) {
     const existingMaintenance = await maintenanceRepo.getMaintenanceRecordById(maintenanceId);
 
